@@ -8,10 +8,11 @@
 /drush/Commands/contrib/
 /recipes/
 
-# Configuración sensible y generada por DDEV
+# Configuración sensible y generada por DDEV / XAMPP local
 /web/sites/*/settings.php
 /web/sites/*/settings.local.php
 /web/sites/*/settings.ddev.php
+/web/sites/*/settings.xampp.php
 /web/sites/*/services.yml
 /web/sites/simpletest/
 
