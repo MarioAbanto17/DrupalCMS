@@ -1,6 +1,6 @@
 name: 'NewsCMS (Subtema Olivero)'
 type: theme
-description: 'Subtema fiel al frontend original de Drupal 11 (Olivero) adaptado a NewsCMS UNSM, integrando portada editorial, ticker de última hora, taxonomías, bloques modulares, 5 estilos visuales e Inteligencia Artificial.'
+description: 'Subtema fiel al frontend original de Drupal 11 (Olivero) adaptado a NewsCMS UNSM, integrando portada editorial, ticker de última hora, taxonomías, bloques modulares y 5 estilos visuales.'
 core_version_requirement: ^11
 base theme: olivero
 libraries:

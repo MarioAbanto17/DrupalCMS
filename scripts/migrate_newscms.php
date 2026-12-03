@@ -3,7 +3,7 @@
 /**
  * @file
  * Provisioning and full migration script from legacy NewsCMS (Grupo 5)
- * to Drupal 11 + Drupal AI (Google Gemini).
+ * to Drupal 11.
  *
  * Run via: ddev drush scr scripts/migrate_newscms.php
  */
@@ -11,11 +11,9 @@
 use Drupal\block\Entity\Block;
 use Drupal\comment\Entity\Comment;
 use Drupal\comment\Plugin\Field\FieldType\CommentItemInterface;
-use Drupal\editor\Entity\Editor;
 use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\file\Entity\File;
-use Drupal\key\Entity\Key;
 use Drupal\menu_link_content\Entity\MenuLinkContent;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
@@ -26,7 +24,7 @@ use Drupal\user\Entity\Role;
 use Drupal\user\Entity\User;
 use Drupal\workflows\Entity\Workflow;
 
-echo "=== Iniciando migración completa de NewsCMS a Drupal 11 + IA ===\n";
+echo "=== Iniciando migración completa de NewsCMS a Drupal 11 ===\n";
 
 // -----------------------------------------------------------------------------
 // 1. Configuración institucional del sitio y de NewsCMS
@@ -452,8 +450,6 @@ $ensure_role('editor', 'Editor General', [
   'use text format full_html',
   'use text format basic_html',
   'administer newscms',
-  'access ai content suggestion tools',
-  'use ai ckeditor',
 ]);
 
 $ensure_role('redactor', 'Redactor Universitario', [
@@ -470,8 +466,6 @@ $ensure_role('redactor', 'Redactor Universitario', [
   'use text format full_html',
   'use text format basic_html',
   'post comments',
-  'access ai content suggestion tools',
-  'use ai ckeditor',
 ]);
 
 // Allow anonymous & authenticated to read and post comments (moderated for anon).
@@ -809,126 +803,7 @@ if (!$bul_exists) {
 echo "[OK] Comentario, anuncios publicitarios y newsletter migrados.\n";
 
 // -----------------------------------------------------------------------------
-// 8. Configuración completa de Drupal AI + Google Gemini
-// -----------------------------------------------------------------------------
-if (!Key::load('gemini_api_key')) {
-  Key::create([
-    'id' => 'gemini_api_key',
-    'label' => 'Google Gemini API Key',
-    'description' => 'Clave API gratuita de Google AI Studio (https://aistudio.google.com/apikey) para Drupal AI.',
-    'key_type' => 'authentication',
-    'key_provider' => 'config',
-    'key_provider_settings' => [
-      'key_value' => getenv('GEMINI_API_KEY') ?: 'PEGA_AQUI_TU_API_KEY_DE_GOOGLE_AI_STUDIO',
-    ],
-    'key_input' => 'text_field',
-  ])->save();
-}
-
-\Drupal::configFactory()->getEditable('gemini_provider.settings')
-  ->set('api_key', 'gemini_api_key')
-  ->save();
-
-$gemini_model = 'models/gemini-2.5-flash';
-\Drupal::configFactory()->getEditable('ai.settings')
-  ->set('default_providers', [
-    'chat' => ['provider_id' => 'gemini', 'model_id' => $gemini_model],
-    'chat_with_image_vision' => ['provider_id' => 'gemini', 'model_id' => $gemini_model],
-    'chat_with_complex_json' => ['provider_id' => 'gemini', 'model_id' => $gemini_model],
-    'chat_with_structured_response' => ['provider_id' => 'gemini', 'model_id' => $gemini_model],
-    'chat_with_tools' => ['provider_id' => 'gemini', 'model_id' => $gemini_model],
-  ])
-  ->save();
-
-// Configure AI Assistant in CKEditor 5 for full_html & basic_html
-foreach (['full_html', 'basic_html'] as $format_id) {
-  $editor = Editor::load($format_id);
-  if ($editor && $editor->getEditor() === 'ckeditor5') {
-    $settings = $editor->getSettings();
-    $items = $settings['toolbar']['items'] ?? [];
-    if (!in_array('aickeditor', $items, TRUE)) {
-      $items[] = '|';
-      $items[] = 'aickeditor';
-      $settings['toolbar']['items'] = $items;
-    }
-    $settings['plugins']['ai_ckeditor_ai'] = [
-      'dialog' => [
-        'autoresize' => 'min-width: 600px',
-        'height' => '750',
-        'width' => '900',
-        'dialog_class' => 'ai-ckeditor-modal',
-      ],
-      'plugins' => [
-        'ai_ckeditor_completion' => [
-          'enabled' => TRUE,
-          'provider' => 'gemini__' . $gemini_model,
-        ],
-        'ai_ckeditor_summarize' => [
-          'enabled' => TRUE,
-          'provider' => 'gemini__' . $gemini_model,
-        ],
-        'ai_ckeditor_spellfix' => [
-          'enabled' => TRUE,
-          'provider' => 'gemini__' . $gemini_model,
-        ],
-        'ai_ckeditor_reformat_html' => [
-          'enabled' => TRUE,
-          'provider' => 'gemini__' . $gemini_model,
-        ],
-        'ai_ckeditor_modify_prompt' => [
-          'enabled' => TRUE,
-          'provider' => 'gemini__' . $gemini_model,
-        ],
-      ],
-    ];
-    $editor->setSettings($settings);
-    $editor->save();
-  }
-}
-
-// Configure AI Content Suggestions for 'noticia'
-$suggestions_cfg = \Drupal::configFactory()->getEditable('ai_content_suggestions.settings');
-$suggestions_cfg
-  ->set('plugins.title_suggest.enabled', TRUE)
-  ->set('plugins.title_suggest.model', 'gemini__' . $gemini_model)
-  ->set('plugins.summarise.enabled', TRUE)
-  ->set('plugins.summarise.model', 'gemini__' . $gemini_model)
-  ->set('plugins.readability.enabled', TRUE)
-  ->set('plugins.readability.model', 'gemini__' . $gemini_model)
-  ->set('plugins.tone.enabled', TRUE)
-  ->set('plugins.tone.model', 'gemini__' . $gemini_model)
-  ->set('plugins.taxonomy_suggest.enabled', TRUE)
-  ->set('plugins.taxonomy_suggest.model', 'gemini__' . $gemini_model)
-  ->set('entity_types.node.bundles', ['noticia' => 'noticia'])
-  ->save();
-
-// Create AI Assistant entity for NewsCMS Chatbot
-$assistant_storage = \Drupal::entityTypeManager()->getStorage('ai_assistant');
-if (!$assistant_storage->load('asistente_newscms')) {
-  $assistant = $assistant_storage->create([
-    'id' => 'asistente_newscms',
-    'label' => 'Asistente Editorial NewsCMS UNSM',
-    'description' => 'Asistente virtual con Inteligencia Artificial (Google Gemini) para lectores y redactores del portal NewsCMS de la Universidad Nacional de San Martín.',
-    'allow_history' => 'session',
-    'instructions' => "Eres el Asistente Virtual de NewsCMS, el portal informativo universitario de la Universidad Nacional de San Martín (UNSM) en Tarapoto, Perú.\nResponde siempre en español claro, cordial y periodístico.\nAyuda a los visitantes a encontrar información sobre las secciones del portal (Actualidad, Tecnología, Deportes, Economía, Entretenimiento), resumir temas de actualidad universitaria, o guiar a los redactores en la redacción de noticias.\nSi no tienes un dato específico actualizado, indícalo con honestidad y sugiere usar el buscador en /noticias o el archivo en /archivo.",
-    'system_prompt' => 'Eres el asistente de Inteligencia Artificial oficial del portal NewsCMS UNSM.',
-    'assistant_message' => '¡Hola! Soy el Asistente IA de NewsCMS UNSM (impulsado por Google Gemini). ¿En qué te puedo ayudar hoy?',
-    'no_results_message' => 'No encontré información exacta sobre eso, pero puedes consultar todas nuestras publicaciones en /noticias.',
-    'error_message' => 'El asistente IA requiere configurar una Google Gemini API Key válida en Administración > Configuración > Sistema > Keys (/admin/config/system/keys).',
-    'llm_provider' => 'gemini',
-    'llm_model' => $gemini_model,
-    'llm_configuration' => [],
-    'actions_enabled' => [],
-    'specific_error_messages' => [],
-    'roles' => [],
-    'use_function_calling' => FALSE,
-  ]);
-  $assistant->save();
-}
-echo "[OK] Drupal AI + Google Gemini + CKEditor 5 AI + Sugerencias IA + Asistente Chatbot configurados.\n";
-
-// -----------------------------------------------------------------------------
-// 9. Menú Principal nativo de Drupal y Bloques en Subtema Olivero ('newscms')
+// 8. Menú Principal nativo de Drupal y Bloques en Subtema Olivero ('newscms')
 // -----------------------------------------------------------------------------
 $menu_links = [
   ['title' => 'Inicio', 'uri' => 'internal:/', 'weight' => -10],
@@ -1028,28 +903,9 @@ $place_block('newscms_help', 'help_block', 'content_above', 0);
 // Contenido principal.
 $place_block('newscms_main_content', 'system_main_block', 'content', 0);
 
-// Barra lateral nativa de Olivero: Nube de etiquetas, Newsletter y Chatbot IA.
+// Barra lateral nativa de Olivero: Nube de etiquetas y Newsletter.
 $place_block('newscms_tag_cloud_block', 'newscms_nube_etiquetas', 'sidebar', 0);
 $place_block('newscms_newsletter_block', 'newscms_newsletter', 'sidebar', 1);
-$place_block('newscms_ai_chatbot_block', 'ai_deepchat_block', 'sidebar', 2, [
-  'label' => 'Asistente IA NewsCMS',
-  'label_display' => '0',
-  'bot_name' => 'Asistente IA NewsCMS',
-  'first_message' => '¡Hola! Soy el Asistente IA de NewsCMS UNSM (Google Gemini). Pregúntame sobre el portal o pídeme ayuda editorial.',
-  'placement' => 'bottom-right',
-  'width' => '390px',
-  'height' => '480px',
-  'toggle_state' => 'close',
-  'stream' => FALSE,
-  'show_copy_icon' => TRUE,
-  'chat_processor_plugin' => 'ai_assistant_api_processor',
-  'plugin_configuration' => [
-    'assistant_id' => 'asistente_newscms',
-    'stream_output' => FALSE,
-    'verbose_mode' => FALSE,
-    'show_structured_results' => FALSE,
-  ],
-]);
 
 // Content Below: Publicidad y Feed de Redes Sociales.
 $place_block('newscms_ads_block', 'newscms_gestor_publicidad', 'content_below', 0);
@@ -1058,5 +914,5 @@ $place_block('newscms_social_block', 'newscms_feed_redes_sociales', 'content_bel
 // Footer Bottom nativo de Drupal.
 $place_block('newscms_powered', 'system_powered_by_block', 'footer_bottom', 0);
 
-echo "[OK] Menú principal nativo y bloques Olivero + NewsCMS + IA ubicados correctamente.\n";
+echo "[OK] Menú principal nativo y bloques Olivero + NewsCMS ubicados correctamente.\n";
 echo "=== ¡Migración completada exitosamente! ===\n";
