@@ -171,7 +171,7 @@ function newscms_core_format_noticia(\Drupal\node\NodeInterface $node): array {
 
   $categoria_nombre = 'General';
   $categoria_id = 0;
-  $categoria_url = '/noticias';
+  $categoria_url = \Drupal\Core\Url::fromRoute('newscms_core.noticias')->toString();
   if ($node->hasField('field_categoria') && !$node->get('field_categoria')->isEmpty()) {
     $cat = $node->get('field_categoria')->entity;
     if ($cat) {

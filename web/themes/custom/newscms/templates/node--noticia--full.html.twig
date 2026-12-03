@@ -31,7 +31,7 @@
       <ul class="field__items">
         {% for tag in noticia.etiquetas %}
           <li class="field__item">
-            <a href="/noticias?etiqueta={{ tag.id }}">#{{ tag.nombre }}</a>
+            <a href="{{ path('newscms_core.noticias', {}, {'query': {'etiqueta': tag.id}}) }}">#{{ tag.nombre }}</a>
           </li>
         {% endfor %}
       </ul>

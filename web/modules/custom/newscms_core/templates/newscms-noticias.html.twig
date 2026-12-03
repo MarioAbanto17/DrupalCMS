@@ -4,7 +4,7 @@
     <h2 class="titulo-seccion">Catálogo de Publicaciones ({{ total }})</h2>
   </div>
 
-  <form method="get" action="/noticias" class="barra-filtros-archivo">
+  <form method="get" action="{{ path('newscms_core.noticias') }}" class="barra-filtros-archivo">
     <div class="grupo-filtro-archivo">
       <label for="filtro-q">Buscar</label>
       <input type="search" id="filtro-q" name="q" value="{{ filtro_q }}" placeholder="Palabra clave..." class="campo-busqueda">
@@ -29,7 +29,7 @@
     </div>
     <div class="grupo-filtro-archivo grupo-filtro-acciones">
       <button type="submit" class="boton-buscar">Filtrar</button>
-      <a href="/noticias" class="boton-login">Limpiar</a>
+      <a href="{{ path('newscms_core.noticias') }}" class="boton-login">Limpiar</a>
     </div>
   </form>
 
@@ -56,7 +56,7 @@
             {% if item.etiquetas is not empty %}
               <div class="etiquetas-mini">
                 {% for tag in item.etiquetas %}
-                  <a href="/noticias?etiqueta={{ tag.id }}" class="tag-chip">#{{ tag.nombre }}</a>
+                  <a href="{{ path('newscms_core.noticias', {}, {'query': {'etiqueta': tag.id}}) }}" class="tag-chip">#{{ tag.nombre }}</a>
                 {% endfor %}
               </div>
             {% endif %}

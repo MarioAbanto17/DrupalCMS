@@ -7,6 +7,7 @@ namespace Drupal\newscms_core\Plugin\Block;
 use Drupal\Core\Block\Attribute\Block;
 use Drupal\Core\Block\BlockBase;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\Core\Url;
 use Drupal\taxonomy\Entity\Term;
 
 /**
@@ -49,7 +50,7 @@ class TagCloudBlock extends BlockBase {
         $tags[] = [
           'id' => (int) $tid,
           'nombre' => $term->label(),
-          'url' => '/noticias?etiqueta=' . $tid,
+          'url' => Url::fromRoute('newscms_core.noticias', [], ['query' => ['etiqueta' => (int) $tid]])->toString(),
           'conteo' => (int) $count,
           'nivel' => $nivel,
         ];

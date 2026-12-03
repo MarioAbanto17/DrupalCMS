@@ -4,7 +4,7 @@
     <h2 class="titulo-seccion">Archivo de Publicaciones ({{ total }})</h2>
   </div>
 
-  <form method="get" action="/archivo" class="barra-filtros-archivo">
+  <form method="get" action="{{ path('newscms_core.archivo') }}" class="barra-filtros-archivo">
     <div class="grupo-filtro-archivo">
       <label for="archivo-anio">Año</label>
       <select id="archivo-anio" name="anio" class="selector-categoria">
@@ -34,7 +34,7 @@
     </div>
     <div class="grupo-filtro-archivo grupo-filtro-acciones">
       <button type="submit" class="boton-buscar">Consultar</button>
-      <a href="/archivo" class="boton-login">Limpiar</a>
+      <a href="{{ path('newscms_core.archivo') }}" class="boton-login">Limpiar</a>
     </div>
   </form>
 

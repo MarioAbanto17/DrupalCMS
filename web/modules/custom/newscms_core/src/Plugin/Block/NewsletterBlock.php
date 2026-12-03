@@ -7,6 +7,7 @@ namespace Drupal\newscms_core\Plugin\Block;
 use Drupal\Core\Block\Attribute\Block;
 use Drupal\Core\Block\BlockBase;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\Core\Url;
 
 /**
  * Provides the 'Newsletter' subscription block.
@@ -30,7 +31,7 @@ class NewsletterBlock extends BlockBase {
       ],
       'form' => \Drupal::formBuilder()->getForm('\Drupal\newscms_core\Form\NewsletterSubscribeForm'),
       'rss' => [
-        '#markup' => '<div><a href="/rss.xml" class="newscms-rss-bar" target="_blank" rel="noopener noreferrer" title="Canal RSS automático de noticias">&#9679; Suscribirse por RSS (/rss.xml)</a></div>',
+        '#markup' => '<div><a href="' . Url::fromUserInput('/rss.xml')->toString() . '" class="newscms-rss-bar" target="_blank" rel="noopener noreferrer" title="Canal RSS automático de noticias">&#9679; Suscribirse por RSS (/rss.xml)</a></div>',
       ],
     ];
   }

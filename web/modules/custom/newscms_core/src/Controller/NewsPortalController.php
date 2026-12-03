@@ -254,9 +254,10 @@ class NewsPortalController extends ControllerBase {
       ->execute()
       ->fetchAssoc();
 
+    $front_url = Url::fromRoute('<front>')->toString();
     if (!$record) {
       return [
-        '#markup' => '<div class="articulo-detalle"><h1>Enlace inválido</h1><p>El token de cancelación no corresponde a ninguna suscripción registrada.</p><p><a href="/" class="boton-buscar">Volver al portal</a></p></div>',
+        '#markup' => '<div class="articulo-detalle"><h1>Enlace inválido</h1><p>El token de cancelación no corresponde a ninguna suscripción registrada.</p><p><a href="' . $front_url . '" class="boton-buscar">Volver al portal</a></p></div>',
       ];
     }
 
@@ -272,7 +273,7 @@ class NewsPortalController extends ControllerBase {
 
     $correo = htmlspecialchars($record['correo'], ENT_QUOTES, 'UTF-8');
     return [
-      '#markup' => '<div class="articulo-detalle"><h1>Suscripción cancelada</h1><p>El correo <strong>' . $correo . '</strong> ha sido dado de baja del boletín informativo de NewsCMS.</p><p style="margin-top:1.2rem;"><a href="/" class="boton-buscar">Volver a la portada</a></p></div>',
+      '#markup' => '<div class="articulo-detalle"><h1>Suscripción cancelada</h1><p>El correo <strong>' . $correo . '</strong> ha sido dado de baja del boletín informativo de NewsCMS.</p><p style="margin-top:1.2rem;"><a href="' . $front_url . '" class="boton-buscar">Volver a la portada</a></p></div>',
     ];
   }
 

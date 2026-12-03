@@ -33,8 +33,12 @@ class NewsletterAdminForm extends FormBase {
 
     $active_count = count(array_filter($subscribers, fn($s) => $s->estado === 'activo'));
 
+    $mail_env_note = getenv('IS_DDEV_PROJECT') === 'true'
+      ? '<em>(Los correos enviados en entorno local DDEV se capturan en <a href="https://newscms.ddev.site:8026" target="_blank">Mailpit</a>).</em>'
+      : '<em>(En XAMPP/Windows los correos usan la configuración SMTP de PHP o <code>sendmail.ini</code>).</em>';
+
     $form['stats'] = [
-      '#markup' => '<p><strong>Suscriptores activos:</strong> ' . $active_count . ' de ' . count($subscribers) . ' registrados. <em>(Los correos enviados en entorno local DDEV se capturan en <a href="https://newscms.ddev.site:8026" target="_blank">Mailpit</a>).</em></p>',
+      '#markup' => '<p><strong>Suscriptores activos:</strong> ' . $active_count . ' de ' . count($subscribers) . ' registrados. ' . $mail_env_note . '</p>',
     ];
 
     $form['compose'] = [
