@@ -67,6 +67,17 @@ class SocialLinksForm extends ConfigFormBase {
         '#title' => $this->t('Descripción breve'),
         '#default_value' => $current['descripcion'] ?? '',
       ];
+      $form['links'][$idx]['ultimo_post'] = [
+        '#type' => 'textarea',
+        '#title' => $this->t('Última publicación / tweet embebido'),
+        '#rows' => 2,
+        '#default_value' => $current['ultimo_post'] ?? '',
+      ];
+      $form['links'][$idx]['fecha_post'] = [
+        '#type' => 'textfield',
+        '#title' => $this->t('Etiqueta de fecha / tiempo'),
+        '#default_value' => $current['fecha_post'] ?? 'Hace 2 horas',
+      ];
       $form['links'][$idx]['url'] = [
         '#type' => 'url',
         '#title' => $this->t('URL oficial'),

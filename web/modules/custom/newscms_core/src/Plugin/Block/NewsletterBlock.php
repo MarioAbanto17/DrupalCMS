@@ -29,6 +29,9 @@ class NewsletterBlock extends BlockBase {
         '#markup' => '<div class="newsletter-cabecera"><span class="nube-etiquetas-eyebrow">Boletín Informativo</span><h3 class="nube-etiquetas-titulo">Suscríbete al Newsletter</h3><p class="newsletter-desc">Recibe el resumen semanal de noticias de la UNSM directo en tu correo.</p></div>',
       ],
       'form' => \Drupal::formBuilder()->getForm('\Drupal\newscms_core\Form\NewsletterSubscribeForm'),
+      'rss' => [
+        '#markup' => '<div><a href="/rss.xml" class="newscms-rss-bar" target="_blank" rel="noopener noreferrer" title="Canal RSS automático de noticias">&#9679; Suscribirse por RSS (/rss.xml)</a></div>',
+      ],
     ];
   }
 

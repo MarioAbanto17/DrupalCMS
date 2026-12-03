@@ -25,3 +25,10 @@ newscms_core.admin_newsletter:
   route_name: newscms_core.admin_newsletter
   parent: newscms_core.admin_parent
   weight: 20
+
+newscms_core.admin_social_login:
+  title: 'Login Social (Comentarios)'
+  description: 'Configura OAuth 2.0 con Google, Facebook y X para comentarios y acceso.'
+  route_name: newscms_core.admin_social_login
+  parent: newscms_core.admin_parent
+  weight: 30

@@ -53,3 +53,19 @@ newscms_core.admin_newsletter:
     _title: 'Boletines y Newsletter — NewsCMS'
   requirements:
     _permission: 'administer newscms'
+
+newscms_core.admin_social_login:
+  path: '/admin/config/newscms/login-social'
+  defaults:
+    _form: '\Drupal\newscms_core\Form\SocialLoginSettingsForm'
+    _title: 'Login Social para Comentarios — NewsCMS'
+  requirements:
+    _permission: 'administer newscms'
+
+newscms_core.social_login:
+  path: '/newscms/social-login/{provider}'
+  defaults:
+    _controller: '\Drupal\newscms_core\Controller\NewsPortalController::socialLogin'
+    _title: 'Inicio de sesión social'
+  requirements:
+    _access: 'TRUE'

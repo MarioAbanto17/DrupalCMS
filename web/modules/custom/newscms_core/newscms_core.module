@@ -69,7 +69,73 @@ function newscms_core_theme(array $existing, string $type, string $theme, string
         'default_theme' => 'default',
       ],
     ],
+    'newscms_sports_scoreboard' => [
+      'variables' => [
+        'matches' => [],
+        'always_visible' => FALSE,
+      ],
+    ],
   ];
+}
+
+/**
+ * Implements hook_page_attachments().
+ */
+function newscms_core_page_attachments(array &$attachments): void {
+  $attachments['#attached']['html_head_link'][] = [
+    [
+      'rel' => 'alternate',
+      'type' => 'application/rss+xml',
+      'title' => 'NewsCMS — Canal RSS de Noticias',
+      'href' => '/rss.xml',
+    ],
+    TRUE,
+  ];
+}
+
+/**
+ * Implements hook_form_alter().
+ */
+function newscms_core_form_alter(array &$form, \Drupal\Core\Form\FormStateInterface $form_state, string $form_id): void {
+  if (!in_array($form_id, ['comment_comment_form', 'user_login_form'], TRUE)) {
+    return;
+  }
+
+  $current_user = \Drupal::currentUser();
+  if ($form_id === 'comment_comment_form' && $current_user->isAuthenticated()) {
+    return;
+  }
+
+  $config = \Drupal::config('newscms_core.social_login');
+  if ($config->get('enabled') === FALSE) {
+    return;
+  }
+
+  $providers = [
+    'google' => ['label' => 'Continuar con Google', 'class' => 'newscms-social-btn--google'],
+    'facebook' => ['label' => 'Continuar con Facebook', 'class' => 'newscms-social-btn--facebook'],
+    'x' => ['label' => 'Continuar con X', 'class' => 'newscms-social-btn--x'],
+  ];
+
+  $buttons = [];
+  foreach ($providers as $key => $info) {
+    if ($config->get($key . '_enabled') === FALSE) {
+      continue;
+    }
+    $url = \Drupal\Core\Url::fromRoute('newscms_core.social_login', ['provider' => $key])->toString();
+    $buttons[] = '<a href="' . $url . '" class="newscms-social-btn ' . $info['class'] . '">' . $info['label'] . '</a>';
+  }
+
+  if (!empty($buttons)) {
+    $heading = $form_id === 'comment_comment_form'
+      ? 'Comentar con tu cuenta social (o completa el formulario inferior como invitado):'
+      : 'Acceso rápido con cuenta social:';
+    $form['newscms_social_login'] = [
+      '#type' => 'markup',
+      '#weight' => -100,
+      '#markup' => '<div class="newscms-social-login-box"><p class="newscms-social-login-title">' . $heading . '</p><div class="newscms-social-login-buttons">' . implode('', $buttons) . '</div></div>',
+    ];
+  }
 }
 
 /**

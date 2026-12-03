@@ -422,7 +422,10 @@ $ensure_role = function (string $id, string $label, array $perms): void {
 
 $ensure_role('editor', 'Editor General', [
   'access content',
+  'access administration pages',
   'access content overview',
+  'access navigation',
+  'access taxonomy overview',
   'access toolbar',
   'view the administration theme',
   'create noticia content',
@@ -454,7 +457,9 @@ $ensure_role('editor', 'Editor General', [
 
 $ensure_role('redactor', 'Redactor Universitario', [
   'access content',
+  'access administration pages',
   'access content overview',
+  'access navigation',
   'access toolbar',
   'view the administration theme',
   'create noticia content',

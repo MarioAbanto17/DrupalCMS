@@ -6,9 +6,12 @@ namespace Drupal\newscms_core\Controller;
 
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Database\Connection;
+use Drupal\Core\Routing\TrustedRedirectResponse;
+use Drupal\Core\Url;
 use Drupal\node\Entity\Node;
 use Drupal\taxonomy\Entity\Term;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -271,6 +274,54 @@ class NewsPortalController extends ControllerBase {
     return [
       '#markup' => '<div class="articulo-detalle"><h1>Suscripción cancelada</h1><p>El correo <strong>' . $correo . '</strong> ha sido dado de baja del boletín informativo de NewsCMS.</p><p style="margin-top:1.2rem;"><a href="/" class="boton-buscar">Volver a la portada</a></p></div>',
     ];
+  }
+
+  /**
+   * Handle Social Login OAuth 2.0 redirect or configuration notice.
+   */
+  public function socialLogin(string $provider): RedirectResponse {
+    $allowed = [
+      'google' => [
+        'name' => 'Google',
+        'auth_url' => 'https://accounts.google.com/o/oauth2/v2/auth',
+        'scope' => 'openid email profile',
+      ],
+      'facebook' => [
+        'name' => 'Facebook',
+        'auth_url' => 'https://www.facebook.com/v19.0/dialog/oauth',
+        'scope' => 'email,public_profile',
+      ],
+      'x' => [
+        'name' => 'X (Twitter)',
+        'auth_url' => 'https://twitter.com/i/oauth2/authorize',
+        'scope' => 'users.read tweet.read',
+      ],
+    ];
+
+    if (!isset($allowed[$provider])) {
+      $this->messenger()->addError($this->t('Proveedor de inicio de sesión social no reconocido.'));
+      return new RedirectResponse(Url::fromRoute('user.login')->toString());
+    }
+
+    $config = $this->config('newscms_core.social_login');
+    $client_id = trim((string) $config->get($provider . '_client_id'));
+    $info = $allowed[$provider];
+
+    if ($client_id !== '') {
+      $redirect_uri = Url::fromRoute('user.login', [], ['absolute' => TRUE])->toString();
+      $query = http_build_query([
+        'client_id' => $client_id,
+        'redirect_uri' => $redirect_uri,
+        'response_type' => 'code',
+        'scope' => $info['scope'],
+      ]);
+      return new TrustedRedirectResponse($info['auth_url'] . '?' . $query);
+    }
+
+    $this->messenger()->addWarning($this->t('El proveedor @p está habilitado en NewsCMS, pero aún requiere configurar su Client ID OAuth 2.0 en Configuración → NewsCMS → Login Social (/admin/config/newscms/login-social). Mientras tanto puedes iniciar sesión con tu cuenta Drupal o comentar como invitado.', [
+      '@p' => $info['name'],
+    ]));
+    return new RedirectResponse(Url::fromRoute('user.login')->toString());
   }
 
   /**

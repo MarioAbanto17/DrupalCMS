@@ -1,64 +1,199 @@
 /* ==========================================================================
-   NewsCMS (Subtema Olivero) — 4 Variaciones Visuales sobre Drupal 11 Olivero
-   Personalizan las variables nativas HSL de Olivero preservando su diseño base.
+   NewsCMS (Subtema Olivero) — 4 Temas Visuales sobre Drupal 11 Olivero
+   Nota técnica: Olivero inyecta inline style="--color--primary-hue:..." en <html>,
+   por ello redefinimos las variables calculadas en body y con !important para que
+   cada tema realmente transforme la identidad visual fielmente a los requisitos.
    ========================================================================== */
 
-/* 1. NEWSPAPER — Periódico Tradicional sobre Olivero */
-html[data-newscms-theme="newspaper"] {
-  --color--primary-hue: 25;
-  --color--primary-saturation: 14%;
-  --color--primary-lightness: 24;
+/* ==========================================================================
+   1. NEWSPAPER — Clásico en blanco y negro (Periódico Tradicional)
+   ========================================================================== */
+html[data-newscms-theme="newspaper"],
+html[data-newscms-theme="newspaper"] body {
+  --color--primary-hue: 0 !important;
+  --color--primary-saturation: 0% !important;
+  --color--primary-lightness: 14 !important;
+  --color--primary-30: #0a0a0a !important;
+  --color--primary-40: #171717 !important;
+  --color--primary-50: #262626 !important;
+  --color--primary-60: #525252 !important;
+  --color--primary-80: #e5e5e5 !important;
   --font-sans: Georgia, "Times New Roman", Times, serif;
+  --font-serif: Georgia, "Times New Roman", Times, serif;
   --newscms-radius: 0px;
 }
 
-html[data-newscms-theme="newspaper"] body {
-  background-color: #faf8f4;
+html[data-newscms-theme="newspaper"] body,
+html[data-newscms-theme="newspaper"] .page-wrapper {
+  background-color: #f8f8f6;
+  background-image: none;
 }
 
-/* 2. DIGITAL MAGAZINE — Revista Digital sobre Olivero */
-html[data-newscms-theme="digital_magazine"] {
-  --color--primary-hue: 325;
-  --color--primary-saturation: 56%;
-  --color--primary-lightness: 38;
+html[data-newscms-theme="newspaper"] .site-branding {
+  background-image: none !important;
+  background-color: #111111 !important;
+  border-radius: 0 !important;
+}
+
+html[data-newscms-theme="newspaper"] .cabecera-bloque {
+  border-bottom: 3px double #111111;
+}
+
+html[data-newscms-theme="newspaper"] .tarjeta-noticia,
+html[data-newscms-theme="newspaper"] .tarjeta-seccion,
+html[data-newscms-theme="newspaper"] .nube-etiquetas-bloque,
+html[data-newscms-theme="newspaper"] .newsletter-bloque {
+  border-color: #d4d4d4;
+}
+
+html[data-newscms-theme="newspaper"] .imagen-principal-noticia,
+html[data-newscms-theme="newspaper"] .imagen-tarjeta-noticia {
+  filter: grayscale(100%) contrast(1.06);
+  transition: filter 0.25s ease;
+}
+
+html[data-newscms-theme="newspaper"] .tarjeta-noticia:hover img {
+  filter: grayscale(20%);
+}
+
+/* ==========================================================================
+   2. DIGITAL MAGAZINE — Colorido con secciones
+   ========================================================================== */
+html[data-newscms-theme="digital_magazine"],
+html[data-newscms-theme="digital_magazine"] body {
+  --color--primary-hue: 328 !important;
+  --color--primary-saturation: 78% !important;
+  --color--primary-lightness: 46 !important;
+  --color--primary-30: #9d174d !important;
+  --color--primary-40: #be185d !important;
+  --color--primary-50: #db2777 !important;
+  --color--primary-60: #ec4899 !important;
+  --color--primary-80: #fce7f3 !important;
   --newscms-radius: 12px;
 }
 
-html[data-newscms-theme="digital_magazine"] body {
-  background-color: #fbf8fa;
+html[data-newscms-theme="digital_magazine"] body,
+html[data-newscms-theme="digital_magazine"] .page-wrapper {
+  background-color: #fdf7fb;
 }
 
-/* 3. TECH BLOG — Modo Oscuro Tecnológico sobre Olivero */
-html[data-newscms-theme="tech_blog"] {
-  --color--primary-hue: 196;
-  --color--primary-saturation: 88%;
-  --color--primary-lightness: 46;
-  --color--gray-5: #f8fafc;
-  --color--gray-10: #e2e8f0;
-  --color--gray-20: #cbd5e1;
-  --color--gray-45: #94a3b8;
-  --color--gray-70: #334155;
-  --color--gray-90: #1e293b;
-  --color--gray-95: #172033;
-  --color--gray-100: #111827;
-  --color--white: #0f172a;
+html[data-newscms-theme="digital_magazine"] .site-branding {
+  background-image: linear-gradient(135deg, #7c3aed 0%, #db2777 55%, #f97316 100%) !important;
+}
+
+/* Colores diferenciados por sección editorial en Digital Magazine */
+html[data-newscms-theme="digital_magazine"] .tarjeta-seccion:nth-child(5n+1) {
+  border-top: 4px solid #2563eb;
+  background-color: #eff6ff;
+}
+html[data-newscms-theme="digital_magazine"] .tarjeta-seccion:nth-child(5n+2) {
+  border-top: 4px solid #7c3aed;
+  background-color: #f5f3ff;
+}
+html[data-newscms-theme="digital_magazine"] .tarjeta-seccion:nth-child(5n+3) {
+  border-top: 4px solid #16a34a;
+  background-color: #f0fdf4;
+}
+html[data-newscms-theme="digital_magazine"] .tarjeta-seccion:nth-child(5n+4) {
+  border-top: 4px solid #d97706;
+  background-color: #fffbeb;
+}
+html[data-newscms-theme="digital_magazine"] .tarjeta-seccion:nth-child(5n+5) {
+  border-top: 4px solid #db2777;
+  background-color: #fdf2f8;
+}
+
+/* ==========================================================================
+   3. TECH BLOG — Minimalista código-friendly (Modo Oscuro Cian + Monospace)
+   ========================================================================== */
+html[data-newscms-theme="tech_blog"],
+html[data-newscms-theme="tech_blog"] body {
+  --color--primary-hue: 192 !important;
+  --color--primary-saturation: 90% !important;
+  --color--primary-lightness: 44 !important;
+  --color--primary-30: #0891b2 !important;
+  --color--primary-40: #06b6d4 !important;
+  --color--primary-50: #22d3ee !important;
+  --color--primary-60: #67e8f9 !important;
+  --color--primary-80: #164e63 !important;
+  --color--gray-5: #f8fafc !important;
+  --color--gray-10: #e2e8f0 !important;
+  --color--gray-20: #cbd5e1 !important;
+  --color--gray-45: #94a3b8 !important;
+  --color--gray-70: #334155 !important;
+  --color--gray-90: #1e293b !important;
+  --color--gray-95: #172033 !important;
+  --color--gray-100: #111827 !important;
+  --color--white: #0f172a !important;
+  --color-text-neutral-loud: #f8fafc !important;
+  --color-text-neutral-medium: #cbd5e1 !important;
+  --color-text-neutral-soft: #94a3b8 !important;
+  --newscms-radius: 6px;
 }
 
 html[data-newscms-theme="tech_blog"] body,
 html[data-newscms-theme="tech_blog"] .page-wrapper {
   background-color: #0b1120;
+  background-image: none;
   color: #e2e8f0;
 }
 
 html[data-newscms-theme="tech_blog"] .site-header,
-html[data-newscms-theme="tech_blog"] .site-header__fixable {
-  background-color: #0f172a;
+html[data-newscms-theme="tech_blog"] .site-header__fixable,
+html[data-newscms-theme="tech_blog"] .site-header__inner {
+  background-color: #0f172a !important;
 }
 
-/* 4. SPORTS NEWS — Noticias Deportivas sobre Olivero */
-html[data-newscms-theme="sports_news"] {
-  --color--primary-hue: 350;
-  --color--primary-saturation: 86%;
-  --color--primary-lightness: 44;
+html[data-newscms-theme="tech_blog"] .primary-nav__menu-link,
+html[data-newscms-theme="tech_blog"] .selector-tema-label {
+  color: #e2e8f0 !important;
+}
+
+html[data-newscms-theme="tech_blog"] .etiqueta-bloque,
+html[data-newscms-theme="tech_blog"] .meta-tarjeta,
+html[data-newscms-theme="tech_blog"] .marcador-categoria,
+html[data-newscms-theme="tech_blog"] .nube-etiqueta,
+html[data-newscms-theme="tech_blog"] .tag-chip,
+html[data-newscms-theme="tech_blog"] pre,
+html[data-newscms-theme="tech_blog"] code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace !important;
+}
+
+html[data-newscms-theme="tech_blog"] pre,
+html[data-newscms-theme="tech_blog"] code {
+  background-color: #020617;
+  color: #38bdf8;
+  border: 1px solid #1e293b;
+  border-radius: 4px;
+  padding: 0.15rem 0.35rem;
+}
+
+html[data-newscms-theme="tech_blog"] pre {
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+}
+
+/* ==========================================================================
+   4. SPORTS NEWS — Dinámico con marcadores en vivo
+   ========================================================================== */
+html[data-newscms-theme="sports_news"],
+html[data-newscms-theme="sports_news"] body {
+  --color--primary-hue: 356 !important;
+  --color--primary-saturation: 84% !important;
+  --color--primary-lightness: 46 !important;
+  --color--primary-30: #991b1b !important;
+  --color--primary-40: #dc2626 !important;
+  --color--primary-50: #ef4444 !important;
+  --color--primary-60: #f87171 !important;
+  --color--primary-80: #fee2e2 !important;
   --newscms-radius: 4px;
+}
+
+html[data-newscms-theme="sports_news"] .site-branding {
+  background-image: linear-gradient(135deg, #991b1b 0%, #dc2626 70%, #111827 100%) !important;
+}
+
+html[data-newscms-theme="sports_news"] .titulo-seccion {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }

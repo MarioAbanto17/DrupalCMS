@@ -2,7 +2,7 @@
 <section class="feed-social-bloque" aria-label="Redes Sociales Oficiales">
   <div class="feed-social-encabezado">
     <div class="feed-social-titulo-grupo">
-      <span class="feed-social-eyebrow">Comunidad UNSM</span>
+      <span class="feed-social-eyebrow">Comunidad UNSM &middot; Posts Recientes</span>
       <h2 class="feed-social-titulo">Feed de Redes Sociales</h2>
     </div>
     <span class="feed-social-resumen">{{ links|length }} canales oficiales</span>
@@ -17,11 +17,18 @@
           <span class="feed-social-tipo">Oficial</span>
         </div>
         <h3 class="feed-social-nombre">{{ item.titulo }}</h3>
-        {% if item.descripcion %}
+        {% if item.ultimo_post %}
+          <blockquote class="feed-social-post">
+            {{ item.ultimo_post }}
+            {% if item.fecha_post %}
+              <span class="feed-social-post-meta">{{ item.fecha_post }}</span>
+            {% endif %}
+          </blockquote>
+        {% elseif item.descripcion %}
           <p class="feed-social-desc">{{ item.descripcion }}</p>
         {% endif %}
         <div class="feed-social-pie">
-          <a href="{{ item.url }}" class="feed-social-enlace" target="_blank" rel="noopener noreferrer">Visitar canal &rarr;</a>
+          <a href="{{ item.url }}" class="feed-social-enlace" target="_blank" rel="noopener noreferrer">Ver publicación &rarr;</a>
         </div>
       </article>
     {% endfor %}

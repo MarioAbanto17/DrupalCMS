@@ -1,0 +1,29 @@
+<section class="marcadores-vivo-bloque {{ always_visible ? 'marcadores-siempre-visible' : '' }}" aria-label="Marcadores deportivos en vivo">
+  <div class="marcadores-vivo-contenedor">
+    <div class="marcadores-vivo-header">
+      <span class="marcadores-vivo-badge">
+        <span class="marcadores-vivo-dot" aria-hidden="true"></span>
+        Sports News &middot; Marcadores en Vivo UNSM
+      </span>
+      <span>Juegos Regionales Interuniversitarios 2026</span>
+    </div>
+    <div class="marcadores-vivo-grid">
+      {% for m in matches %}
+        <article class="marcador-card">
+          <div class="marcador-meta">
+            <span>{{ m.torneo }}</span>
+            <span class="marcador-estado {{ m.finalizado ? 'marcador-estado--final' : '' }}">{{ m.estado }}</span>
+          </div>
+          <div class="marcador-fila">
+            <span>{{ m.local }}</span>
+            <span class="marcador-puntos">{{ m.goles_local }}</span>
+          </div>
+          <div class="marcador-fila">
+            <span>{{ m.visita }}</span>
+            <span class="marcador-puntos">{{ m.goles_visita }}</span>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
