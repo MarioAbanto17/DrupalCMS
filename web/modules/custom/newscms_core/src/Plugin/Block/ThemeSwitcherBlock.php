@@ -24,7 +24,7 @@ class ThemeSwitcherBlock extends BlockBase {
   public function build(): array {
     $default_theme = \Drupal::config('newscms_core.settings')->get('tema_visual') ?: 'default';
     $themes = [
-      'default' => 'Institucional NewsCMS',
+      'default' => 'Drupal Olivero (NewsCMS)',
       'newspaper' => 'Newspaper — Periódico',
       'digital_magazine' => 'Digital Magazine',
       'tech_blog' => 'Tech Blog (Oscuro)',

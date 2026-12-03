@@ -1,21 +1,23 @@
-<article{{ attributes.addClass('tarjeta-noticia') }} style="margin-bottom: 1.25rem;">
+{#
+  Teaser fiel al estilo Olivero para listados de categorías y taxonomías.
+#}
+<article{{ attributes.addClass('node', 'node--type-noticia', 'node--view-mode-teaser', 'newscms-teaser-card') }}>
   {% if noticia.imagen %}
-    <a href="{{ noticia.url }}" class="marco-imagen-tarjeta">
-      <img src="{{ noticia.imagen }}" alt="{{ noticia.imagen_alt }}" class="imagen-tarjeta-noticia" loading="lazy">
+    <a href="{{ noticia.url }}" class="newscms-teaser-media">
+      <img src="{{ noticia.imagen }}" alt="{{ noticia.imagen_alt }}" loading="lazy">
     </a>
   {% endif %}
-  <div class="cuerpo-tarjeta">
-    <div class="meta-tarjeta">
-      <a href="{{ noticia.categoria_url }}" class="marcador-categoria">{{ noticia.categoria }}</a>
-      <span class="fecha-tarjeta">{{ noticia.fecha }}</span>
-      <span class="autor-tarjeta">Por {{ noticia.autor }}</span>
+  <div class="newscms-teaser-body">
+    <div class="newscms-meta-row">
+      <a href="{{ noticia.categoria_url }}" class="newscms-badge">{{ noticia.categoria }}</a>
+      <span class="newscms-meta-text">{{ noticia.fecha }} &middot; {{ noticia.autor }}</span>
     </div>
-    <h2 class="titulo-tarjeta-noticia" style="font-size: 1.28rem;">
-      <a href="{{ noticia.url }}">{{ label }}</a>
+    <h2 class="node__title newscms-teaser-title">
+      <a href="{{ noticia.url }}" rel="bookmark">{{ label }}</a>
     </h2>
     {% if noticia.resumen %}
-      <p class="resumen-tarjeta">{{ noticia.resumen }}</p>
+      <p class="newscms-teaser-summary">{{ noticia.resumen }}</p>
     {% endif %}
-    <a href="{{ noticia.url }}" class="enlace-leer-mas">Leer noticia completa &rarr;</a>
+    <a href="{{ noticia.url }}" class="newscms-read-more">Leer noticia completa &rarr;</a>
   </div>
 </article>

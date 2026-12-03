@@ -1,40 +1,45 @@
-<article{{ attributes.addClass('articulo-detalle') }}>
-  <header class="cabecera-detalle">
-    <div class="meta-tarjeta">
+{#
+  Adaptación fiel al nodo de Drupal 11 Olivero para el tipo de contenido Noticia.
+#}
+<article{{ attributes.addClass('node', 'node--type-noticia', 'node--view-mode-full', 'newscms-node-full') }}>
+  <header class="newscms-node-header">
+    <div class="newscms-meta-row">
       {% if noticia.categoria %}
-        <a href="{{ noticia.categoria_url }}" class="marcador-categoria">{{ noticia.categoria }}</a>
+        <a href="{{ noticia.categoria_url }}" class="newscms-badge">{{ noticia.categoria }}</a>
       {% endif %}
-      <span class="fecha-tarjeta">{{ noticia.fecha }}</span>
-      <span class="autor-tarjeta">Por {{ noticia.autor }}</span>
+      <span class="node__meta">{{ noticia.fecha }} &middot; Por <strong>{{ noticia.autor }}</strong></span>
     </div>
 
-    <h1 class="titulo-detalle">{{ label }}</h1>
-
     {% if noticia.resumen %}
-      <p class="resumen-detalle">{{ noticia.resumen }}</p>
+      <p class="newscms-lead">{{ noticia.resumen }}</p>
     {% endif %}
   </header>
 
   {% if noticia.imagen %}
-    <figure class="imagen-detalle">
+    <figure class="newscms-node-figure">
       <img src="{{ noticia.imagen }}" alt="{{ noticia.imagen_alt }}">
     </figure>
   {% endif %}
 
-  <div class="contenido-articulo">
+  <div class="node__content text-content">
     {{ content.body }}
   </div>
 
   {% if noticia.etiquetas is not empty %}
-    <div class="etiquetas-mini" style="margin-top: 1.5rem;">
-      {% for tag in noticia.etiquetas %}
-        <a href="/noticias?etiqueta={{ tag.id }}" class="tag-chip">#{{ tag.nombre }}</a>
-      {% endfor %}
+    <div class="field--name-field-tags newscms-node-tags">
+      <div class="field__label">Etiquetas</div>
+      <ul class="field__items">
+        {% for tag in noticia.etiquetas %}
+          <li class="field__item">
+            <a href="/noticias?etiqueta={{ tag.id }}">#{{ tag.nombre }}</a>
+          </li>
+        {% endfor %}
+      </ul>
     </div>
   {% endif %}
 
   {% if content.field_comentarios %}
-    <section class="bloque-comentarios-detalle" aria-label="Comentarios">
+    <section class="newscms-node-comments" aria-label="Comentarios">
       {{ content.field_comentarios }}
     </section>
   {% endif %}

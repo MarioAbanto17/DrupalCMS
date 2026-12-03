@@ -16,6 +16,7 @@ use Drupal\field\Entity\FieldConfig;
 use Drupal\field\Entity\FieldStorageConfig;
 use Drupal\file\Entity\File;
 use Drupal\key\Entity\Key;
+use Drupal\menu_link_content\Entity\MenuLinkContent;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
 use Drupal\pathauto\Entity\PathautoPattern;
@@ -927,9 +928,37 @@ if (!$assistant_storage->load('asistente_newscms')) {
 echo "[OK] Drupal AI + Google Gemini + CKEditor 5 AI + Sugerencias IA + Asistente Chatbot configurados.\n";
 
 // -----------------------------------------------------------------------------
-// 9. Ubicación de Bloques en el tema 'newscms'
+// 9. Menú Principal nativo de Drupal y Bloques en Subtema Olivero ('newscms')
 // -----------------------------------------------------------------------------
-// Clean default blocks that might clutter our custom theme regions.
+$menu_links = [
+  ['title' => 'Inicio', 'uri' => 'internal:/', 'weight' => -10],
+  ['title' => 'Actualidad', 'uri' => 'internal:/categoria/actualidad', 'weight' => 0],
+  ['title' => 'Tecnología', 'uri' => 'internal:/categoria/tecnologia', 'weight' => 1],
+  ['title' => 'Deportes', 'uri' => 'internal:/categoria/deportes', 'weight' => 2],
+  ['title' => 'Economía', 'uri' => 'internal:/categoria/economia', 'weight' => 3],
+  ['title' => 'Entretenimiento', 'uri' => 'internal:/categoria/entretenimiento', 'weight' => 4],
+  ['title' => 'Todas', 'uri' => 'internal:/noticias', 'weight' => 10],
+  ['title' => 'Archivo', 'uri' => 'internal:/archivo', 'weight' => 11],
+];
+
+$mlc_storage = \Drupal::entityTypeManager()->getStorage('menu_link_content');
+foreach ($menu_links as $ml) {
+  $exists = $mlc_storage->loadByProperties([
+    'menu_name' => 'main',
+    'title' => $ml['title'],
+  ]);
+  if (!$exists) {
+    MenuLinkContent::create([
+      'title' => $ml['title'],
+      'link' => ['uri' => $ml['uri']],
+      'menu_name' => 'main',
+      'weight' => $ml['weight'],
+      'expanded' => FALSE,
+    ])->save();
+  }
+}
+
+// Recreate blocks cleanly for the Olivero subtheme 'newscms'.
 $existing_blocks = Block::loadMultiple();
 foreach ($existing_blocks as $bid => $blk) {
   if ($blk->getTheme() === 'newscms') {
@@ -953,11 +982,53 @@ $place_block = function (string $id, string $plugin, string $region, int $weight
   ])->save();
 };
 
-$place_block('newscms_theme_switcher_block', 'newscms_theme_switcher', 'top_bar', 0);
-$place_block('newscms_ticker_block', 'newscms_ticker_ultima_hora', 'breaking_news', 0);
-$place_block('newscms_messages', 'system_messages_block', 'highlighted', 0);
-$place_block('newscms_local_tasks', 'local_tasks_block', 'highlighted', 1);
+// Bloques originales de Drupal 11 Olivero (fieles al frontend nativo).
+$place_block('newscms_site_branding', 'system_branding_block', 'header', 0, [
+  'use_site_logo' => TRUE,
+  'use_site_name' => TRUE,
+  'use_site_slogan' => TRUE,
+]);
+$place_block('newscms_search_form_narrow', 'search_form_block', 'primary_menu', -4, [
+  'page_id' => '',
+]);
+$place_block('newscms_main_menu', 'system_menu_block:main', 'primary_menu', 0, [
+  'level' => 1,
+  'depth' => 2,
+  'expand_all_items' => TRUE,
+]);
+$place_block('newscms_search_form_wide', 'search_form_block', 'secondary_menu', -5, [
+  'page_id' => '',
+]);
+$place_block('newscms_account_menu', 'system_menu_block:account', 'secondary_menu', -4, [
+  'level' => 1,
+  'depth' => 1,
+]);
+$place_block('newscms_theme_switcher_block', 'newscms_theme_switcher', 'secondary_menu', -3);
+
+// Hero (full width): Ticker de Última Hora.
+$place_block('newscms_ticker_block', 'newscms_ticker_ultima_hora', 'hero', 0);
+
+// Highlighted: Mensajes, acciones y pestañas locales nativas de Drupal.
+$place_block('newscms_messages', 'system_messages_block', 'highlighted', -5);
+$place_block('newscms_primary_admin_actions', 'local_actions_block', 'highlighted', -5);
+$place_block('newscms_primary_local_tasks', 'local_tasks_block', 'highlighted', -4, [
+  'primary' => TRUE,
+  'secondary' => FALSE,
+]);
+$place_block('newscms_secondary_local_tasks', 'local_tasks_block', 'highlighted', -2, [
+  'primary' => FALSE,
+  'secondary' => TRUE,
+]);
+
+// Breadcrumbs y título de página nativos de Drupal.
+$place_block('newscms_breadcrumbs', 'system_breadcrumb_block', 'breadcrumb', 0);
+$place_block('newscms_page_title', 'page_title_block', 'content_above', -5);
+$place_block('newscms_help', 'help_block', 'content_above', 0);
+
+// Contenido principal.
 $place_block('newscms_main_content', 'system_main_block', 'content', 0);
+
+// Barra lateral nativa de Olivero: Nube de etiquetas, Newsletter y Chatbot IA.
 $place_block('newscms_tag_cloud_block', 'newscms_nube_etiquetas', 'sidebar', 0);
 $place_block('newscms_newsletter_block', 'newscms_newsletter', 'sidebar', 1);
 $place_block('newscms_ai_chatbot_block', 'ai_deepchat_block', 'sidebar', 2, [
@@ -979,8 +1050,13 @@ $place_block('newscms_ai_chatbot_block', 'ai_deepchat_block', 'sidebar', 2, [
     'show_structured_results' => FALSE,
   ],
 ]);
-$place_block('newscms_ads_block', 'newscms_gestor_publicidad', 'footer_widgets', 0);
-$place_block('newscms_social_block', 'newscms_feed_redes_sociales', 'footer_widgets', 1);
 
-echo "[OK] Todos los bloques NewsCMS y el Chatbot IA fueron ubicados en el tema 'newscms'.\n";
+// Content Below: Publicidad y Feed de Redes Sociales.
+$place_block('newscms_ads_block', 'newscms_gestor_publicidad', 'content_below', 0);
+$place_block('newscms_social_block', 'newscms_feed_redes_sociales', 'content_below', 1);
+
+// Footer Bottom nativo de Drupal.
+$place_block('newscms_powered', 'system_powered_by_block', 'footer_bottom', 0);
+
+echo "[OK] Menú principal nativo y bloques Olivero + NewsCMS + IA ubicados correctamente.\n";
 echo "=== ¡Migración completada exitosamente! ===\n";
